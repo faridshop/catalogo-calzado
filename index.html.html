@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATÁLOGO | Calzado Urbano</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#f8f9fa] text-[#111111] font-sans antialiased selection:bg-[#111111] selection:text-white min-h-screen flex flex-col">
+
+    <!-- ==================== BARRA DISCRETA DE ADMINISTRACIÓN (OCULTABLE) ==================== -->
+    <div id="adminBar" class="bg-[#111111] text-white border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-gray-200 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    Modo Demo • 48 fotos
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-gray-300">Catálogo en línea</span>
+                <button id="adminLoginBtn" type="button" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg">Administrar</button>
+                <button id="adminLogoutBtn" type="button" class="hidden bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg">Cerrar sesión</button>
+                <button id="hideAdminBarBtn" type="button" class="text-gray-400 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10 transition-colors" title="Ocultar barra">
+                    ✕
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- La carga de fotografías solo se habilita después del inicio de sesión de administración. -->
+    <input type="file" id="folderInput" webkitdirectory directory multiple accept="image/*" class="hidden">
+
+    <!-- ==================== ENCABEZADO ULTRA LIMPIO ==================== -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Título / Logo discreto -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <span class="w-8 h-8 rounded-xl bg-[#111111] text-white flex items-center justify-center font-extrabold text-xs tracking-tighter group-hover:scale-105 transition-transform">
+                    UK
+                </span>
+                <span class="font-extrabold text-base sm:text-lg tracking-[0.18em] text-[#111111]">
+                    CATÁLOGO
+                </span>
+            </a>
+
+            <!-- Acciones derechas: Cargar carpeta (pequeño) + WhatsApp -->
+            <div class="flex items-center gap-2 sm:gap-3">
+
+
+                <button
+                    id="headerWhatsappBtn"
+                    type="button"
+                    class="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95"
+                >
+                    <!-- Icono SVG WhatsApp -->
+                    <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.015c0 1.766.461 3.49 1.337 5.012L2 22l5.106-1.339a9.956 9.956 0 004.925 1.298h.004c5.522 0 10.015-4.492 10.015-10.015C22.05 6.492 17.554 2 12.031 2zm5.834 14.185c-.245.691-1.434 1.322-1.99 1.404-.507.075-1.164.107-1.88-.121-.434-.138-.99-.322-1.703-.63-2.997-1.294-4.954-4.321-5.104-4.52-.15-.199-1.22-1.622-1.22-3.095 0-1.473.77-2.196 1.044-2.495.274-.299.598-.374.797-.374.199 0 .398.002.573.011.184.009.431-.07.674.514.249.598.847 2.069.922 2.219.075.15.125.324.025.523-.1.199-.15.324-.299.498-.15.174-.314.389-.449.523-.15.15-.306.312-.131.612.174.299.776 1.281 1.667 2.075 1.147 1.022 2.113 1.339 2.412 1.489.299.15.474.125.648-.075.174-.199.748-.872.947-1.171.199-.299.399-.249.673-.15.274.1 1.745.822 2.044.972.299.15.498.224.573.349.075.125.075.723-.17 1.414z"/>
+                    </svg>
+                    <span>WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CUADRÍCULA VISUAL DE FOTOS (CERO TEXTO EN TARJETAS) ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- 2 columnas en celular, 3 en tablet, 4 en computador -->
+        <div id="photoGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+            <!-- Renderizado dinámicamente (máximo 24 fotos por página) -->
+        </div>
+
+        <!-- ==================== PAGINACIÓN REAL (24 POR PÁGINA) ==================== -->
+        <nav id="paginationNav" class="mt-8 bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-gray-200/70 flex flex-col sm:flex-row items-center justify-between gap-3" aria-label="Paginación">
+            <button
+                id="prevPageBtn"
+                type="button"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-gray-200 bg-white text-[#111111] hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
+            >
+                ← Anterior
+            </button>
+
+            <!-- Selector rápido de página -->
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-600">
+                <span>Página</span>
+                <select
+                    id="pageSelect"
+                    aria-label="Seleccionar página"
+                    class="bg-[#f8f9fa] border border-gray-200 rounded-xl px-3 py-2 text-[#111111] font-bold focus:outline-none focus:ring-2 focus:ring-[#111111] cursor-pointer"
+                >
+                    <option value="1">1</option>
+                </select>
+                <span id="totalPagesLabel">de 1</span>
+            </div>
+
+            <button
+                id="nextPageBtn"
+                type="button"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-gray-200 bg-white text-[#111111] hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
+            >
+                Siguiente →
+            </button>
+        </nav>
+    </main>
+
+    <!-- ==================== MODAL LIGHTBOX (VISTA AMPLIADA + ZOOM + WHATSAPP) ==================== -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/92 backdrop-blur-sm flex-col items-center justify-center p-3 sm:p-6">
+        <!-- Botón Cerrar -->
+        <button
+            id="closeLightboxBtn"
+            type="button"
+            class="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg font-bold transition-colors"
+            aria-label="Cerrar vista ampliada"
+        >
+            ✕
+        </button>
+
+        <!-- Flecha Anterior -->
+        <button
+            id="lightboxPrevBtn"
+            type="button"
+            class="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xl font-bold transition-all active:scale-95"
+            aria-label="Foto anterior"
+        >
+            ‹
+        </button>
+
+        <!-- Flecha Siguiente -->
+        <button
+            id="lightboxNextBtn"
+            type="button"
+            class="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xl font-bold transition-all active:scale-95"
+            aria-label="Foto siguiente"
+        >
+            ›
+        </button>
+
+        <!-- Contenedor de Imagen con Zoom -->
+        <div id="lightboxImageWrap" class="relative w-full max-w-2xl max-h-[75vh] aspect-square flex items-center justify-center overflow-hidden rounded-2xl bg-neutral-900 cursor-zoom-in select-none">
+            <!-- Imagen inyectada por JS -->
+        </div>
+
+        <!-- Botón Destacado de WhatsApp -->
+        <div class="mt-5 flex items-center gap-3 z-30">
+            <button
+                id="lightboxZoomBtn"
+                type="button"
+                class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-all"
+            >
+                🔍 Zoom
+            </button>
+            <button
+                id="lightboxWhatsappBtn"
+                type="button"
+                class="inline-flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg transition-all active:scale-95"
+            >
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.015c0 1.766.461 3.49 1.337 5.012L2 22l5.106-1.339a9.956 9.956 0 004.925 1.298h.004c5.522 0 10.015-4.492 10.015-10.015C22.05 6.492 17.554 2 12.031 2zm5.834 14.185c-.245.691-1.434 1.322-1.99 1.404-.507.075-1.164.107-1.88-.121-.434-.138-.99-.322-1.703-.63-2.997-1.294-4.954-4.321-5.104-4.52-.15-.199-1.22-1.622-1.22-3.095 0-1.473.77-2.196 1.044-2.495.274-.299.598-.374.797-.374.199 0 .398.002.573.011.184.009.431-.07.674.514.249.598.847 2.069.922 2.219.075.15.125.324.025.523-.1.199-.15.324-.299.498-.15.174-.314.389-.449.523-.15.15-.306.312-.131.612.174.299.776 1.281 1.667 2.075 1.147 1.022 2.113 1.339 2.412 1.489.299.15.474.125.648-.075.174-.199.748-.872.947-1.171.199-.299.399-.249.673-.15.274.1 1.745.822 2.044.972.299.15.498.224.573.349.075.125.075.723-.17 1.414z"/>
+                </svg>
+                WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== BOTÓN FLOTANTE DE WHATSAPP ==================== -->
+    <button
+        id="floatingWhatsappBtn"
+        type="button"
+        class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-xl flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+        aria-label="Contactar por WhatsApp"
+        title="WhatsApp +57 312 8365835"
+    >
+        <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.015c0 1.766.461 3.49 1.337 5.012L2 22l5.106-1.339a9.956 9.956 0 004.925 1.298h.004c5.522 0 10.015-4.492 10.015-10.015C22.05 6.492 17.554 2 12.031 2zm5.834 14.185c-.245.691-1.434 1.322-1.99 1.404-.507.075-1.164.107-1.88-.121-.434-.138-.99-.322-1.703-.63-2.997-1.294-4.954-4.321-5.104-4.52-.15-.199-1.22-1.622-1.22-3.095 0-1.473.77-2.196 1.044-2.495.274-.299.598-.374.797-.374.199 0 .398.002.573.011.184.009.431-.07.674.514.249.598.847 2.069.922 2.219.075.15.125.324.025.523-.1.199-.15.324-.299.498-.15.174-.314.389-.449.523-.15.15-.306.312-.131.612.174.299.776 1.281 1.667 2.075 1.147 1.022 2.113 1.339 2.412 1.489.299.15.474.125.648-.075.174-.199.748-.872.947-1.171.199-.299.399-.249.673-.15.274.1 1.745.822 2.044.972.299.15.498.224.573.349.075.125.075.723-.17 1.414z"/>
+        </svg>
+    </button>
+
+
+    <section id="adminPanel" class="hidden max-w-7xl w-full mx-auto px-4 py-5">
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="font-bold text-lg mb-3">Administrar catálogo</h2>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <label class="text-sm font-semibold">Nombre del producto
+            <input id="productName" type="text" maxlength="120" placeholder="Ej. Tenis urbanos" class="mt-1 w-full border rounded-xl px-3 py-2 font-normal">
+          </label>
+          <label class="text-sm font-semibold">Fotografía del producto
+            <input id="productImage" type="file" accept="image/*" class="mt-1 w-full border rounded-xl px-3 py-2 font-normal">
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button id="saveProductBtn" class="bg-black text-white rounded-xl px-4 py-2 text-sm font-semibold">Guardar producto</button>
+          <button id="cancelEditBtn" class="hidden bg-gray-100 rounded-xl px-4 py-2 text-sm font-semibold">Cancelar edición</button>
+          <label for="folderInput" class="cursor-pointer bg-gray-100 rounded-xl px-4 py-2 text-sm font-semibold">📁 Subir carpeta completa</label>
+        </div>
+        <p id="uploadStatus" class="text-xs text-gray-500 mt-3">Puedes agregar productos uno por uno o subir una carpeta de fotografías. Las imágenes se guardan en Supabase.</p>
+      </div>
+    </section>
+
+    <div id="loginModal" class="hidden fixed inset-0 z-[60] bg-black/60 items-center justify-center p-4">
+      <form id="loginForm" class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+        <h2 class="text-xl font-extrabold mb-1">Acceso administrador</h2>
+        <p class="text-sm text-gray-500 mb-4">Inicia sesión para gestionar los productos.</p>
+        <label class="block text-sm font-semibold mb-3">Correo electrónico
+          <input id="loginEmail" type="email" required autocomplete="username" class="mt-1 w-full border rounded-xl px-3 py-2">
+        </label>
+        <label class="block text-sm font-semibold mb-4">Contraseña
+          <input id="loginPassword" type="password" required autocomplete="current-password" class="mt-1 w-full border rounded-xl px-3 py-2">
+        </label>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-black text-white rounded-xl px-4 py-2 font-semibold">Ingresar</button>
+          <button type="button" id="closeLoginBtn" class="bg-gray-100 rounded-xl px-4 py-2">Cancelar</button>
+        </div>
+        <p id="loginError" class="text-sm text-red-600 mt-3" role="alert"></p>
+      </form>
+    </div>
+
+    <!-- ==================== NOTIFICACIÓN TOAST ==================== -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-[#111111] text-white px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold">
+        <span class="w-2 h-2 rounded-full bg-[#25D366]"></span>
+        <span id="toastText">Listo</span>
+    </div>
+
+    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      const SUPABASE_URL = "https://ckznsqjavkikbjtvgrvc.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2vZT_rqckHWaP_w63gj1-g_oLYR39cu";
+      const ADMIN_UID = "cc599044-7567-496d-bfb8-9e1cf9259a86";
+      const WHATSAPP_NUMBER = "573128365835";
+      const PHOTOS_PER_PAGE = 24;
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      const state = { photos: [], currentPage: 1, modalIndex: -1, modalZoomed: false, editingId: null, isAdmin: false };
+      const $ = id => document.getElementById(id);
+      const bucket = "productos";
+
+      function toast(message) {
+        $("toastText").textContent = message;
+        $("toast").classList.remove("hidden"); $("toast").classList.add("flex");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => { $("toast").classList.add("hidden"); $("toast").classList.remove("flex"); }, 3000);
+      }
+      function setStatus(message) { $("statusBadge").textContent = message; }
+      function safeText(value) { return String(value ?? ""); }
+      function publicImageUrl(path) {
+        return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+      }
+      async function loadProducts() {
+        setStatus("Cargando catálogo...");
+        let query = supabase.from("productos").select("id,nombre,imagen,activo").order("id", {ascending:true});
+        if (!state.isAdmin) query = query.eq("activo", true);
+        const {data,error} = await query;
+        if (error) { console.error(error); setStatus("No se pudo cargar el catálogo"); toast("Error al conectar con Supabase"); return; }
+        state.photos = (data || []).map(p => ({id:p.id, name:p.nombre || "", ref:p.imagen, src:publicImageUrl(p.imagen), activo:p.activo}));
+        state.currentPage = 1;
+        setStatus(`${state.photos.length.toLocaleString("es-CO")} productos`);
+        renderPage();
+      }
+      function renderPage() {
+        const grid = $("photoGrid");
+        const totalPages = Math.max(1, Math.ceil(state.photos.length / PHOTOS_PER_PAGE));
+        state.currentPage = Math.min(state.currentPage, totalPages);
+        const start = (state.currentPage - 1) * PHOTOS_PER_PAGE;
+        const items = state.photos.slice(start, start + PHOTOS_PER_PAGE);
+        grid.replaceChildren();
+        items.forEach((photo, i) => {
+          const index = start + i;
+          const card = document.createElement("div");
+          card.className = "group relative aspect-square bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-200/70 cursor-pointer transition-all duration-300";
+          const img = document.createElement("img");
+          img.src = photo.src; img.alt = photo.name || "Fotografía de calzado"; img.loading = "lazy";
+          img.className = "w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105";
+          img.onerror = () => { img.alt = "Imagen no disponible"; img.classList.add("opacity-30"); };
+          card.addEventListener("click", () => openLightbox(index));
+          card.appendChild(img);
+          if (state.isAdmin) {
+            const edit = document.createElement("button");
+            edit.type = "button"; edit.textContent = "Editar";
+            edit.className = "absolute top-2 left-2 bg-white text-black text-xs font-bold rounded-lg px-3 py-2 shadow";
+            edit.addEventListener("click", e => { e.stopPropagation(); beginEdit(photo); });
+            card.appendChild(edit);
+          }
+          const wa = document.createElement("button");
+          wa.type = "button"; wa.textContent = "WhatsApp";
+          wa.className = "absolute bottom-2 right-2 bg-[#25D366] text-white text-xs font-bold rounded-full px-3 py-2 shadow";
+          wa.addEventListener("click", e => { e.stopPropagation(); openWhatsAppChat(photo); });
+          card.appendChild(wa);
+          grid.appendChild(card);
+        });
+        $("prevPageBtn").disabled = state.currentPage <= 1;
+        $("nextPageBtn").disabled = state.currentPage >= totalPages;
+        $("totalPagesLabel").textContent = `de ${totalPages}`;
+        const select = $("pageSelect"); select.replaceChildren();
+        for (let p=1; p<=totalPages; p++) { const opt=document.createElement("option"); opt.value=String(p); opt.textContent=String(p); select.appendChild(opt); }
+        select.value=String(state.currentPage);
+      }
+      function openWhatsAppChat(photo) {
+        const message = photo ? `Hola, me interesa este producto: ${photo.name || photo.ref}` : "Hola, quiero consultar sobre los productos del catálogo.";
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+      }
+      function openLightbox(index) {
+        if (index < 0 || index >= state.photos.length) return;
+        state.modalIndex=index; state.modalZoomed=false;
+        const photo=state.photos[index], wrap=$("lightboxImageWrap");
+        wrap.replaceChildren();
+        const img=document.createElement("img"); img.id="lightboxImg"; img.src=photo.src; img.alt=photo.name || "Fotografía de calzado";
+        img.className="w-full h-full object-contain transition-transform duration-300";
+        wrap.appendChild(img);
+        $("lightboxZoomBtn").textContent="🔍 Zoom";
+        $("lightboxModal").classList.remove("hidden"); $("lightboxModal").classList.add("flex");
+        document.body.style.overflow="hidden";
+      }
+      function closeLightbox() {
+        $("lightboxModal").classList.add("hidden"); $("lightboxModal").classList.remove("flex");
+        document.body.style.overflow="";
+      }
+      function stepLightbox(delta) {
+        if (!state.photos.length) return;
+        openLightbox((state.modalIndex + delta + state.photos.length) % state.photos.length);
+      }
+      function toggleZoom() {
+        const img=$("lightboxImg"); if (!img) return;
+        state.modalZoomed=!state.modalZoomed;
+        img.style.transform=state.modalZoomed ? "scale(1.85)" : "scale(1)";
+        $("lightboxZoomBtn").textContent=state.modalZoomed ? "🔍 Alejar" : "🔍 Zoom";
+      }
+      function beginEdit(photo) {
+        state.editingId=photo.id;
+        $("productName").value=photo.name || "";
+        $("productImage").value="";
+        $("cancelEditBtn").classList.remove("hidden");
+        $("uploadStatus").textContent=`Editando: ${photo.ref}`;
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+      function resetEditor() {
+        state.editingId=null; $("productName").value=""; $("productImage").value="";
+        $("cancelEditBtn").classList.add("hidden");
+        $("uploadStatus").textContent="Puedes agregar productos uno por uno o subir una carpeta de fotografías.";
+      }
+      async function saveProduct() {
+        if (!state.isAdmin) return;
+        const name=$("productName").value.trim();
+        const file=$("productImage").files[0];
+        if (!state.editingId && !file) { toast("Selecciona una fotografía"); return; }
+        if (!name) { toast("Escribe el nombre del producto"); return; }
+        $("saveProductBtn").disabled=true;
+        try {
+          let imagePath=null;
+          if (file) {
+            const cleanName=file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_");
+            imagePath=`${Date.now()}_${cleanName}`;
+            const {error:upErr}=await supabase.storage.from(bucket).upload(imagePath,file,{upsert:false,contentType:file.type});
+            if (upErr) throw upErr;
+          }
+          let result;
+          if (state.editingId) {
+            const update={nombre:name}; if (imagePath) update.imagen=imagePath;
+            result=await supabase.from("productos").update(update).eq("id",state.editingId);
+          } else {
+            result=await supabase.from("productos").insert({nombre:name,imagen:imagePath,activo:true});
+          }
+          if (result.error) throw result.error;
+          resetEditor(); await loadProducts(); toast("Producto guardado correctamente");
+        } catch(err) { console.error(err); toast("No se pudo guardar. Revisa la conexión y las políticas de Supabase."); }
+        finally { $("saveProductBtn").disabled=false; }
+      }
+      async function uploadFolder(files) {
+        const images=Array.from(files).filter(f=>f.type.startsWith("image/"));
+        if (!images.length) { toast("No se encontraron imágenes"); return; }
+        if (!state.isAdmin) return;
+        const status=$("uploadStatus"); let done=0, errors=0;
+        $("folderInput").disabled=true;
+        for (const file of images) {
+          const cleanName=file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_");
+          // Conserva el nombre del CSV: así las filas ya importadas se conectan
+          // con el archivo correspondiente y no se crean productos duplicados.
+          const path=cleanName;
+          try {
+            const {error:upErr}=await supabase.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});
+            if (upErr) throw upErr;
+            const {data:existing,error:findErr}=await supabase.from("productos").select("id").eq("imagen",path).maybeSingle();
+            if (findErr) throw findErr;
+            if (existing) {
+              const {error:dbErr}=await supabase.from("productos").update({activo:true}).eq("id",existing.id);
+              if (dbErr) throw dbErr;
+            } else {
+              const {error:dbErr}=await supabase.from("productos").insert({nombre:"",imagen:path,activo:true});
+              if (dbErr) throw dbErr;
+            }
+          } catch(err) { console.error(err); errors++; }
+          done++;
+          if (done % 5 === 0 || done === images.length) {
+            status.textContent=`Subiendo fotografías: ${done} de ${images.length}. Errores: ${errors}`;
+          }
+        }
+        $("folderInput").disabled=false; $("folderInput").value="";
+        await loadProducts();
+        toast(`Carga terminada: ${done-errors} correctas, ${errors} con error`);
+      }
+      async function updateAdminUI(session) {
+        const user=session?.user;
+        state.isAdmin=!!user && user.id===ADMIN_UID;
+        if (user && !state.isAdmin) {
+          await supabase.auth.signOut();
+          toast("Esta cuenta no tiene permisos de administración");
+        }
+        $("adminPanel").classList.toggle("hidden",!state.isAdmin);
+        $("adminLoginBtn").classList.toggle("hidden",state.isAdmin);
+        $("adminLogoutBtn").classList.toggle("hidden",!state.isAdmin);
+        await loadProducts();
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        $("adminLoginBtn").addEventListener("click",()=>{ $("loginError").textContent=""; $("loginModal").classList.remove("hidden"); $("loginModal").classList.add("flex"); });
+        $("closeLoginBtn").addEventListener("click",()=>{ $("loginModal").classList.add("hidden"); $("loginModal").classList.remove("flex"); });
+        $("loginForm").addEventListener("submit",async e=>{
+          e.preventDefault(); $("loginError").textContent="";
+          const {data,error}=await supabase.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+          if (error) { $("loginError").textContent="No se pudo iniciar sesión. Verifica el correo y la contraseña."; return; }
+          if (data.user.id!==ADMIN_UID) { await supabase.auth.signOut(); $("loginError").textContent="Esta cuenta no tiene permisos de administración."; return; }
+          $("loginModal").classList.add("hidden"); $("loginModal").classList.remove("flex");
+          await updateAdminUI(data.session); toast("Sesión de administración iniciada");
+        });
+        $("adminLogoutBtn").addEventListener("click",async()=>{ await supabase.auth.signOut(); state.isAdmin=false; resetEditor(); await updateAdminUI(null); toast("Sesión cerrada"); });
+        $("saveProductBtn").addEventListener("click",saveProduct);
+        $("cancelEditBtn").addEventListener("click",resetEditor);
+        $("folderInput").addEventListener("change",e=>uploadFolder(e.target.files));
+        $("prevPageBtn").addEventListener("click",()=>{if(state.currentPage>1){state.currentPage--;renderPage();window.scrollTo({top:0,behavior:"smooth"});}});
+        $("nextPageBtn").addEventListener("click",()=>{const n=Math.ceil(state.photos.length/PHOTOS_PER_PAGE);if(state.currentPage<n){state.currentPage++;renderPage();window.scrollTo({top:0,behavior:"smooth"});}});
+        $("pageSelect").addEventListener("change",e=>{state.currentPage=Number(e.target.value)||1;renderPage();window.scrollTo({top:0,behavior:"smooth"});});
+        $("headerWhatsappBtn").addEventListener("click",()=>openWhatsAppChat());
+        $("floatingWhatsappBtn").addEventListener("click",()=>openWhatsAppChat());
+        $("closeLightboxBtn").addEventListener("click",closeLightbox);
+        $("lightboxModal").addEventListener("click",e=>{if(e.target.id==="lightboxModal")closeLightbox();});
+        $("lightboxPrevBtn").addEventListener("click",()=>stepLightbox(-1));
+        $("lightboxNextBtn").addEventListener("click",()=>stepLightbox(1));
+        $("lightboxZoomBtn").addEventListener("click",toggleZoom);
+        $("lightboxImageWrap").addEventListener("click",toggleZoom);
+        $("lightboxWhatsappBtn").addEventListener("click",()=>{if(state.modalIndex>=0)openWhatsAppChat(state.photos[state.modalIndex]);});
+        document.addEventListener("keydown",e=>{if($("lightboxModal").classList.contains("hidden"))return;if(e.key==="Escape")closeLightbox();if(e.key==="ArrowLeft")stepLightbox(-1);if(e.key==="ArrowRight")stepLightbox(1);});
+        const {data:{session}}=await supabase.auth.getSession();
+        await updateAdminUI(session);
+        supabase.auth.onAuthStateChange((_event,newSession)=>{ updateAdminUI(newSession); });
+      });
+    </script>
+</body>
+</html>
