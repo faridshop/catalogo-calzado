@@ -239,6 +239,8 @@
     <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+
+      (() => {
       const SUPABASE_URL = "https://ckznsqjavkikbjtvgrvc.supabase.co";
       const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2vZT_rqckHWaP_w63gj1-g_oLYR39cu";
       const ADMIN_UID = "cc599044-7567-496d-bfb8-9e1cf9259a86";
@@ -457,6 +459,8 @@
         await updateAdminUI(session);
         supabase.auth.onAuthStateChange((_event,newSession)=>{ updateAdminUI(newSession); });
       });
+      })();
+
     </script>
 </body>
 </html>
