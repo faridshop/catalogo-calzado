@@ -1,462 +1,654 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CATÁLOGO | Calzado Urbano</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CATÁLOGO</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #111;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      user-select: none;
+      cursor: default;
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #25D366;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-wa:hover { background: #1ebe5d; }
+    .btn-wa:active { transform: scale(0.97); }
+    .btn-wa svg { width: 17px; height: 17px; fill: currentColor; flex-shrink: 0; }
+
+    /* Barra Editor (Oculta por defecto) */
+    #editor-bar {
+      display: none;
+      background: #111;
+      color: #fff;
+      padding: 12px 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    body.editor-mode #editor-bar { display: flex; }
+    .editor-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    #search-input {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #222;
+      color: #fff;
+      font-size: 0.9rem;
+      min-width: 220px;
+    }
+    .btn-ed {
+      background: #2b2b2b;
+      color: #fff;
+      border: 1px solid #444;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-ed:hover { background: #3a3a3a; }
+    .btn-ed.primary { background: #2563eb; border-color: #2563eb; }
+    .btn-ed.danger { background: #dc2626; border-color: #dc2626; }
+    #editor-stats { font-size: 0.82rem; color: #aaa; }
+
+    /* Grid */
+    main {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      #grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    @media (min-width: 1024px) {
+      #grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    }
+
+    /* Tarjeta */
+    .card {
+      position: relative;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #eaeaea;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .card-img-wrap:hover img { transform: scale(1.03); }
+
+    .card-wa-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+
+    /* Etiqueta de nombre solo en Modo Editor */
+    .editor-meta {
+      display: none;
+      padding: 8px 10px;
+      background: #181818;
+      color: #eee;
+      font-size: 0.78rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    body.editor-mode .editor-meta { display: flex; }
+    .editor-filename {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: monospace;
+    }
+    .btn-copy {
+      background: #333;
+      color: #fff;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-copy:hover { background: #555; }
+
+    /* Paginación */
+    #pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 28px 0 80px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      background: #fff;
+      border: 1px solid #ddd;
+      color: #111;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Botón flotante WhatsApp */
+    .wa-float {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+
+    /* Lightbox */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.92);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #lightbox.open { display: flex; }
+    #lb-close {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+    #lb-img {
+      max-width: 92vw;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .lb-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .lb-nav {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #lb-editor-name {
+      display: none;
+      color: #ccc;
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+    body.editor-mode #lb-editor-name { display: block; }
+
+    /* Modal PIN */
+    #pin-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #pin-modal.open { display: flex; }
+    .pin-box {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+    }
+    .pin-box h3 { margin-bottom: 12px; font-size: 1.1rem; }
+    .pin-box input {
+      width: 100%;
+      padding: 10px;
+      font-size: 1.1rem;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .pin-actions { display: flex; gap: 8px; justify-content: center; }
+
+    /* Estado vacío */
+    #empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+      display: none;
+    }
+  </style>
 </head>
-<body class="bg-[#f8f9fa] text-[#111111] font-sans antialiased selection:bg-[#111111] selection:text-white min-h-screen flex flex-col">
+<body>
 
-    <!-- ==================== BARRA DISCRETA DE ADMINISTRACIÓN (OCULTABLE) ==================== -->
-    <div id="adminBar" class="bg-[#111111] text-white border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-gray-200 font-medium">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    Modo Demo • 48 fotos
-                </span>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="text-gray-300">Catálogo en línea</span>
-                <button id="adminLoginBtn" type="button" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg">Administrar</button>
-                <button id="adminLogoutBtn" type="button" class="hidden bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg">Cerrar sesión</button>
-                <button id="hideAdminBarBtn" type="button" class="text-gray-400 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10 transition-colors" title="Ocultar barra">
-                    ✕
-                </button>
-            </div>
-        </div>
+  <header>
+    <div class="logo" id="logo-trigger">CATÁLOGO</div>
+    <a id="header-wa" class="btn-wa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 32 32"><path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.353.613 4.653 1.773 6.68L2.667 29.333l6.813-1.747a13.28 13.28 0 0 0 6.524 1.747c7.364 0 13.337-5.973 13.337-13.329 0-7.364-5.973-13.337-13.337-13.337zm7.76 18.826c-.32.907-1.88 1.733-2.6 1.84-.667.107-1.507.147-2.44-.147-.56-.173-1.28-.413-2.2-.813-3.88-1.68-6.413-5.6-6.613-5.867-.187-.267-1.573-2.093-1.573-3.987 0-1.893.987-2.827 1.347-3.213.347-.387.76-.48 1.013-.48.253 0 .507.003.733.013.24.013.56-.093.88.667.32.773 1.093 2.68 1.187 2.88.093.2.16.427.027.693-.12.267-.187.427-.373.653-.187.227-.4.507-.573.68-.187.187-.387.387-.16.773.227.387 1.013 1.667 2.173 2.707 1.493 1.333 2.747 1.747 3.133 1.947.387.187.613.16.84-.093.227-.267.973-1.133 1.24-1.52.253-.387.52-.32.867-.187.347.12 2.213 1.04 2.587 1.227.387.2.64.293.733.453.093.16.093.933-.227 1.84z"/></svg>
+      WhatsApp
+    </a>
+  </header>
+
+  <!-- Panel Editor (Oculto para clientes) -->
+  <div id="editor-bar">
+    <div class="editor-group">
+      <input type="text" id="search-input" placeholder="Buscar por nombre de imagen..." />
+      <label class="btn-ed primary" style="cursor:pointer;">
+        Cargar carpeta de fotos
+        <input type="file" id="folder-input" webkitdirectory directory multiple accept="image/*" style="display:none;" />
+      </label>
+      <button class="btn-ed" id="btn-export-csv">Generar fotos.csv</button>
     </div>
-
-    <!-- La carga de fotografías solo se habilita después del inicio de sesión de administración. -->
-    <input type="file" id="folderInput" webkitdirectory directory multiple accept="image/*" class="hidden">
-
-    <!-- ==================== ENCABEZADO ULTRA LIMPIO ==================== -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <!-- Título / Logo discreto -->
-            <a href="#" class="flex items-center gap-2.5 group">
-                <span class="w-8 h-8 rounded-xl bg-[#111111] text-white flex items-center justify-center font-extrabold text-xs tracking-tighter group-hover:scale-105 transition-transform">
-                    UK
-                </span>
-                <span class="font-extrabold text-base sm:text-lg tracking-[0.18em] text-[#111111]">
-                    CATÁLOGO
-                </span>
-            </a>
-
-            <!-- Acciones derechas: Cargar carpeta (pequeño) + WhatsApp -->
-            <div class="flex items-center gap-2 sm:gap-3">
-
-
-                <button
-                    id="headerWhatsappBtn"
-                    type="button"
-                    class="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95"
-                >
-                    <!-- Icono SVG WhatsApp -->
-                    <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.015c0 1.766.461 3.49 1.337 5.012L2 22l5.106-1.339a9.956 9.956 0 004.925 1.298h.004c5.522 0 10.015-4.492 10.015-10.015C22.05 6.492 17.554 2 12.031 2zm5.834 14.185c-.245.691-1.434 1.322-1.99 1.404-.507.075-1.164.107-1.88-.121-.434-.138-.99-.322-1.703-.63-2.997-1.294-4.954-4.321-5.104-4.52-.15-.199-1.22-1.622-1.22-3.095 0-1.473.77-2.196 1.044-2.495.274-.299.598-.374.797-.374.199 0 .398.002.573.011.184.009.431-.07.674.514.249.598.847 2.069.922 2.219.075.15.125.324.025.523-.1.199-.15.324-.299.498-.15.174-.314.389-.449.523-.15.15-.306.312-.131.612.174.299.776 1.281 1.667 2.075 1.147 1.022 2.113 1.339 2.412 1.489.299.15.474.125.648-.075.174-.199.748-.872.947-1.171.199-.299.399-.249.673-.15.274.1 1.745.822 2.044.972.299.15.498.224.573.349.075.125.075.723-.17 1.414z"/>
-                    </svg>
-                    <span>WhatsApp</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== CUADRÍCULA VISUAL DE FOTOS (CERO TEXTO EN TARJETAS) ==================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <!-- 2 columnas en celular, 3 en tablet, 4 en computador -->
-        <div id="photoGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            <!-- Renderizado dinámicamente (máximo 24 fotos por página) -->
-        </div>
-
-        <!-- ==================== PAGINACIÓN REAL (24 POR PÁGINA) ==================== -->
-        <nav id="paginationNav" class="mt-8 bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-gray-200/70 flex flex-col sm:flex-row items-center justify-between gap-3" aria-label="Paginación">
-            <button
-                id="prevPageBtn"
-                type="button"
-                class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-gray-200 bg-white text-[#111111] hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
-            >
-                ← Anterior
-            </button>
-
-            <!-- Selector rápido de página -->
-            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-600">
-                <span>Página</span>
-                <select
-                    id="pageSelect"
-                    aria-label="Seleccionar página"
-                    class="bg-[#f8f9fa] border border-gray-200 rounded-xl px-3 py-2 text-[#111111] font-bold focus:outline-none focus:ring-2 focus:ring-[#111111] cursor-pointer"
-                >
-                    <option value="1">1</option>
-                </select>
-                <span id="totalPagesLabel">de 1</span>
-            </div>
-
-            <button
-                id="nextPageBtn"
-                type="button"
-                class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-gray-200 bg-white text-[#111111] hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
-            >
-                Siguiente →
-            </button>
-        </nav>
-    </main>
-
-    <!-- ==================== MODAL LIGHTBOX (VISTA AMPLIADA + ZOOM + WHATSAPP) ==================== -->
-    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/92 backdrop-blur-sm flex-col items-center justify-center p-3 sm:p-6">
-        <!-- Botón Cerrar -->
-        <button
-            id="closeLightboxBtn"
-            type="button"
-            class="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg font-bold transition-colors"
-            aria-label="Cerrar vista ampliada"
-        >
-            ✕
-        </button>
-
-        <!-- Flecha Anterior -->
-        <button
-            id="lightboxPrevBtn"
-            type="button"
-            class="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xl font-bold transition-all active:scale-95"
-            aria-label="Foto anterior"
-        >
-            ‹
-        </button>
-
-        <!-- Flecha Siguiente -->
-        <button
-            id="lightboxNextBtn"
-            type="button"
-            class="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xl font-bold transition-all active:scale-95"
-            aria-label="Foto siguiente"
-        >
-            ›
-        </button>
-
-        <!-- Contenedor de Imagen con Zoom -->
-        <div id="lightboxImageWrap" class="relative w-full max-w-2xl max-h-[75vh] aspect-square flex items-center justify-center overflow-hidden rounded-2xl bg-neutral-900 cursor-zoom-in select-none">
-            <!-- Imagen inyectada por JS -->
-        </div>
-
-        <!-- Botón Destacado de WhatsApp -->
-        <div class="mt-5 flex items-center gap-3 z-30">
-            <button
-                id="lightboxZoomBtn"
-                type="button"
-                class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-all"
-            >
-                🔍 Zoom
-            </button>
-            <button
-                id="lightboxWhatsappBtn"
-                type="button"
-                class="inline-flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg transition-all active:scale-95"
-            >
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.015c0 1.766.461 3.49 1.337 5.012L2 22l5.106-1.339a9.956 9.956 0 004.925 1.298h.004c5.522 0 10.015-4.492 10.015-10.015C22.05 6.492 17.554 2 12.031 2zm5.834 14.185c-.245.691-1.434 1.322-1.99 1.404-.507.075-1.164.107-1.88-.121-.434-.138-.99-.322-1.703-.63-2.997-1.294-4.954-4.321-5.104-4.52-.15-.199-1.22-1.622-1.22-3.095 0-1.473.77-2.196 1.044-2.495.274-.299.598-.374.797-.374.199 0 .398.002.573.011.184.009.431-.07.674.514.249.598.847 2.069.922 2.219.075.15.125.324.025.523-.1.199-.15.324-.299.498-.15.174-.314.389-.449.523-.15.15-.306.312-.131.612.174.299.776 1.281 1.667 2.075 1.147 1.022 2.113 1.339 2.412 1.489.299.15.474.125.648-.075.174-.199.748-.872.947-1.171.199-.299.399-.249.673-.15.274.1 1.745.822 2.044.972.299.15.498.224.573.349.075.125.075.723-.17 1.414z"/>
-                </svg>
-                WhatsApp
-            </button>
-        </div>
+    <div class="editor-group">
+      <span id="editor-stats">0 fotos</span>
+      <button class="btn-ed danger" id="btn-exit-editor">Vista Cliente</button>
     </div>
+  </div>
 
-    <!-- ==================== BOTÓN FLOTANTE DE WHATSAPP ==================== -->
-    <button
-        id="floatingWhatsappBtn"
-        type="button"
-        class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-xl flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-        aria-label="Contactar por WhatsApp"
-        title="WhatsApp +57 312 8365835"
-    >
-        <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.015c0 1.766.461 3.49 1.337 5.012L2 22l5.106-1.339a9.956 9.956 0 004.925 1.298h.004c5.522 0 10.015-4.492 10.015-10.015C22.05 6.492 17.554 2 12.031 2zm5.834 14.185c-.245.691-1.434 1.322-1.99 1.404-.507.075-1.164.107-1.88-.121-.434-.138-.99-.322-1.703-.63-2.997-1.294-4.954-4.321-5.104-4.52-.15-.199-1.22-1.622-1.22-3.095 0-1.473.77-2.196 1.044-2.495.274-.299.598-.374.797-.374.199 0 .398.002.573.011.184.009.431-.07.674.514.249.598.847 2.069.922 2.219.075.15.125.324.025.523-.1.199-.15.324-.299.498-.15.174-.314.389-.449.523-.15.15-.306.312-.131.612.174.299.776 1.281 1.667 2.075 1.147 1.022 2.113 1.339 2.412 1.489.299.15.474.125.648-.075.174-.199.748-.872.947-1.171.199-.299.399-.249.673-.15.274.1 1.745.822 2.044.972.299.15.498.224.573.349.075.125.075.723-.17 1.414z"/>
-        </svg>
-    </button>
+  <main>
+    <div id="empty-state">No se encontraron fotos.</div>
+    <div id="grid"></div>
+    <div id="pagination"></div>
+  </main>
 
+  <!-- Botón flotante -->
+  <a id="float-wa" class="btn-wa wa-float" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 32 32"><path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.353.613 4.653 1.773 6.68L2.667 29.333l6.813-1.747a13.28 13.28 0 0 0 6.524 1.747c7.364 0 13.337-5.973 13.337-13.329 0-7.364-5.973-13.337-13.337-13.337zm7.76 18.826c-.32.907-1.88 1.733-2.6 1.84-.667.107-1.507.147-2.44-.147-.56-.173-1.28-.413-2.2-.813-3.88-1.68-6.413-5.6-6.613-5.867-.187-.267-1.573-2.093-1.573-3.987 0-1.893.987-2.827 1.347-3.213.347-.387.76-.48 1.013-.48.253 0 .507.003.733.013.24.013.56-.093.88.667.32.773 1.093 2.68 1.187 2.88.093.2.16.427.027.693-.12.267-.187.427-.373.653-.187.227-.4.507-.573.68-.187.187-.387.387-.16.773.227.387 1.013 1.667 2.173 2.707 1.493 1.333 2.747 1.747 3.133 1.947.387.187.613.16.84-.093.227-.267.973-1.133 1.24-1.52.253-.387.52-.32.867-.187.347.12 2.213 1.04 2.587 1.227.387.2.64.293.733.453.093.16.093.933-.227 1.84z"/></svg>
+    WhatsApp
+  </a>
 
-    <section id="adminPanel" class="hidden max-w-7xl w-full mx-auto px-4 py-5">
-      <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <h2 class="font-bold text-lg mb-3">Administrar catálogo</h2>
-        <div class="grid sm:grid-cols-2 gap-3">
-          <label class="text-sm font-semibold">Nombre del producto
-            <input id="productName" type="text" maxlength="120" placeholder="Ej. Tenis urbanos" class="mt-1 w-full border rounded-xl px-3 py-2 font-normal">
-          </label>
-          <label class="text-sm font-semibold">Fotografía del producto
-            <input id="productImage" type="file" accept="image/*" class="mt-1 w-full border rounded-xl px-3 py-2 font-normal">
-          </label>
-        </div>
-        <div class="flex flex-wrap gap-2 mt-3">
-          <button id="saveProductBtn" class="bg-black text-white rounded-xl px-4 py-2 text-sm font-semibold">Guardar producto</button>
-          <button id="cancelEditBtn" class="hidden bg-gray-100 rounded-xl px-4 py-2 text-sm font-semibold">Cancelar edición</button>
-          <label for="folderInput" class="cursor-pointer bg-gray-100 rounded-xl px-4 py-2 text-sm font-semibold">📁 Subir carpeta completa</label>
-        </div>
-        <p id="uploadStatus" class="text-xs text-gray-500 mt-3">Puedes agregar productos uno por uno o subir una carpeta de fotografías. Las imágenes se guardan en Supabase.</p>
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <button id="lb-close">&times;</button>
+    <img id="lb-img" src="" alt="" />
+    <div id="lb-editor-name"></div>
+    <div class="lb-actions">
+      <button class="lb-nav" id="lb-prev">&larr;</button>
+      <a id="lb-wa" class="btn-wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 32 32"><path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.353.613 4.653 1.773 6.68L2.667 29.333l6.813-1.747a13.28 13.28 0 0 0 6.524 1.747c7.364 0 13.337-5.973 13.337-13.329 0-7.364-5.973-13.337-13.337-13.337zm7.76 18.826c-.32.907-1.88 1.733-2.6 1.84-.667.107-1.507.147-2.44-.147-.56-.173-1.28-.413-2.2-.813-3.88-1.68-6.413-5.6-6.613-5.867-.187-.267-1.573-2.093-1.573-3.987 0-1.893.987-2.827 1.347-3.213.347-.387.76-.48 1.013-.48.253 0 .507.003.733.013.24.013.56-.093.88.667.32.773 1.093 2.68 1.187 2.88.093.2.16.427.027.693-.12.267-.187.427-.373.653-.187.227-.4.507-.573.68-.187.187-.387.387-.16.773.227.387 1.013 1.667 2.173 2.707 1.493 1.333 2.747 1.747 3.133 1.947.387.187.613.16.84-.093.227-.267.973-1.133 1.24-1.52.253-.387.52-.32.867-.187.347.12 2.213 1.04 2.587 1.227.387.2.64.293.733.453.093.16.093.933-.227 1.84z"/></svg>
+        WhatsApp
+      </a>
+      <button class="lb-nav" id="lb-next">&rarr;</button>
+    </div>
+  </div>
+
+  <!-- Modal PIN Editor -->
+  <div id="pin-modal">
+    <div class="pin-box">
+      <h3>Modo Editor</h3>
+      <input type="password" id="pin-input" placeholder="PIN" />
+      <div class="pin-actions">
+        <button class="btn-ed primary" id="pin-submit">Entrar</button>
+        <button class="btn-ed" id="pin-cancel">Cancelar</button>
       </div>
-    </section>
-
-    <div id="loginModal" class="hidden fixed inset-0 z-[60] bg-black/60 items-center justify-center p-4">
-      <form id="loginForm" class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-        <h2 class="text-xl font-extrabold mb-1">Acceso administrador</h2>
-        <p class="text-sm text-gray-500 mb-4">Inicia sesión para gestionar los productos.</p>
-        <label class="block text-sm font-semibold mb-3">Correo electrónico
-          <input id="loginEmail" type="email" required autocomplete="username" class="mt-1 w-full border rounded-xl px-3 py-2">
-        </label>
-        <label class="block text-sm font-semibold mb-4">Contraseña
-          <input id="loginPassword" type="password" required autocomplete="current-password" class="mt-1 w-full border rounded-xl px-3 py-2">
-        </label>
-        <div class="flex gap-2">
-          <button type="submit" class="flex-1 bg-black text-white rounded-xl px-4 py-2 font-semibold">Ingresar</button>
-          <button type="button" id="closeLoginBtn" class="bg-gray-100 rounded-xl px-4 py-2">Cancelar</button>
-        </div>
-        <p id="loginError" class="text-sm text-red-600 mt-3" role="alert"></p>
-      </form>
     </div>
+  </div>
 
-    <!-- ==================== NOTIFICACIÓN TOAST ==================== -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-[#111111] text-white px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold">
-        <span class="w-2 h-2 rounded-full bg-[#25D366]"></span>
-        <span id="toastText">Listo</span>
-    </div>
+  <script>
+    // ================= CONFIGURACIÓN =================
+    const WHATSAPP_NUMBER = "573128365835";
+    const EDITOR_PIN = "1234";
+    const CARPETA_IMAGENES = "img/";
+    const FOTOS_POR_PAGINA = 24;
+    // =================================================
 
-    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-      const SUPABASE_URL = "https://ckznsqjavkikbjtvgrvc.supabase.co";
-      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2vZT_rqckHWaP_w63gj1-g_oLYR39cu";
-      const ADMIN_UID = "cc599044-7567-496d-bfb8-9e1cf9259a86";
-      const WHATSAPP_NUMBER = "573128365835";
-      const PHOTOS_PER_PAGE = 24;
-      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-      const state = { photos: [], currentPage: 1, modalIndex: -1, modalZoomed: false, editingId: null, isAdmin: false };
-      const $ = id => document.getElementById(id);
-      const bucket = "productos";
+    const WA_ICON = `<svg viewBox="0 0 32 32"><path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.353.613 4.653 1.773 6.68L2.667 29.333l6.813-1.747a13.28 13.28 0 0 0 6.524 1.747c7.364 0 13.337-5.973 13.337-13.329 0-7.364-5.973-13.337-13.337-13.337zm7.76 18.826c-.32.907-1.88 1.733-2.6 1.84-.667.107-1.507.147-2.44-.147-.56-.173-1.28-.413-2.2-.813-3.88-1.68-6.413-5.6-6.613-5.867-.187-.267-1.573-2.093-1.573-3.987 0-1.893.987-2.827 1.347-3.213.347-.387.76-.48 1.013-.48.253 0 .507.003.733.013.24.013.56-.093.88.667.32.773 1.093 2.68 1.187 2.88.093.2.16.427.027.693-.12.267-.187.427-.373.653-.187.227-.4.507-.573.68-.187.187-.387.387-.16.773.227.387 1.013 1.667 2.173 2.707 1.493 1.333 2.747 1.747 3.133 1.947.387.187.613.16.84-.093.227-.267.973-1.133 1.24-1.52.253-.387.52-.32.867-.187.347.12 2.213 1.04 2.587 1.227.387.2.64.293.733.453.093.16.093.933-.227 1.84z"/></svg>`;
 
-      function toast(message) {
-        $("toastText").textContent = message;
-        $("toast").classList.remove("hidden"); $("toast").classList.add("flex");
-        clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => { $("toast").classList.add("hidden"); $("toast").classList.remove("flex"); }, 3000);
-      }
-      function setStatus(message) { $("statusBadge").textContent = message; }
-      function safeText(value) { return String(value ?? ""); }
-      function publicImageUrl(path) {
-        return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-      }
-      async function loadProducts() {
-        setStatus("Cargando catálogo...");
-        let query = supabase.from("productos").select("id,nombre,imagen,activo").order("id", {ascending:true});
-        if (!state.isAdmin) query = query.eq("activo", true);
-        const {data,error} = await query;
-        if (error) { console.error(error); setStatus("No se pudo cargar el catálogo"); toast("Error al conectar con Supabase"); return; }
-        state.photos = (data || []).map(p => ({id:p.id, name:p.nombre || "", ref:p.imagen, src:publicImageUrl(p.imagen), activo:p.activo}));
-        state.currentPage = 1;
-        setStatus(`${state.photos.length.toLocaleString("es-CO")} productos`);
-        renderPage();
-      }
-      function renderPage() {
-        const grid = $("photoGrid");
-        const totalPages = Math.max(1, Math.ceil(state.photos.length / PHOTOS_PER_PAGE));
-        state.currentPage = Math.min(state.currentPage, totalPages);
-        const start = (state.currentPage - 1) * PHOTOS_PER_PAGE;
-        const items = state.photos.slice(start, start + PHOTOS_PER_PAGE);
-        grid.replaceChildren();
-        items.forEach((photo, i) => {
-          const index = start + i;
-          const card = document.createElement("div");
-          card.className = "group relative aspect-square bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-200/70 cursor-pointer transition-all duration-300";
-          const img = document.createElement("img");
-          img.src = photo.src; img.alt = photo.name || "Fotografía de calzado"; img.loading = "lazy";
-          img.className = "w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105";
-          img.onerror = () => { img.alt = "Imagen no disponible"; img.classList.add("opacity-30"); };
-          card.addEventListener("click", () => openLightbox(index));
-          card.appendChild(img);
-          if (state.isAdmin) {
-            const edit = document.createElement("button");
-            edit.type = "button"; edit.textContent = "Editar";
-            edit.className = "absolute top-2 left-2 bg-white text-black text-xs font-bold rounded-lg px-3 py-2 shadow";
-            edit.addEventListener("click", e => { e.stopPropagation(); beginEdit(photo); });
-            card.appendChild(edit);
-          }
-          const wa = document.createElement("button");
-          wa.type = "button"; wa.textContent = "WhatsApp";
-          wa.className = "absolute bottom-2 right-2 bg-[#25D366] text-white text-xs font-bold rounded-full px-3 py-2 shadow";
-          wa.addEventListener("click", e => { e.stopPropagation(); openWhatsAppChat(photo); });
-          card.appendChild(wa);
-          grid.appendChild(card);
-        });
-        $("prevPageBtn").disabled = state.currentPage <= 1;
-        $("nextPageBtn").disabled = state.currentPage >= totalPages;
-        $("totalPagesLabel").textContent = `de ${totalPages}`;
-        const select = $("pageSelect"); select.replaceChildren();
-        for (let p=1; p<=totalPages; p++) { const opt=document.createElement("option"); opt.value=String(p); opt.textContent=String(p); select.appendChild(opt); }
-        select.value=String(state.currentPage);
-      }
-      function openWhatsAppChat(photo) {
-        const message = photo ? `Hola, me interesa este producto: ${photo.name || photo.ref}` : "Hola, quiero consultar sobre los productos del catálogo.";
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-      }
-      function openLightbox(index) {
-        if (index < 0 || index >= state.photos.length) return;
-        state.modalIndex=index; state.modalZoomed=false;
-        const photo=state.photos[index], wrap=$("lightboxImageWrap");
-        wrap.replaceChildren();
-        const img=document.createElement("img"); img.id="lightboxImg"; img.src=photo.src; img.alt=photo.name || "Fotografía de calzado";
-        img.className="w-full h-full object-contain transition-transform duration-300";
-        wrap.appendChild(img);
-        $("lightboxZoomBtn").textContent="🔍 Zoom";
-        $("lightboxModal").classList.remove("hidden"); $("lightboxModal").classList.add("flex");
-        document.body.style.overflow="hidden";
-      }
-      function closeLightbox() {
-        $("lightboxModal").classList.add("hidden"); $("lightboxModal").classList.remove("flex");
-        document.body.style.overflow="";
-      }
-      function stepLightbox(delta) {
-        if (!state.photos.length) return;
-        openLightbox((state.modalIndex + delta + state.photos.length) % state.photos.length);
-      }
-      function toggleZoom() {
-        const img=$("lightboxImg"); if (!img) return;
-        state.modalZoomed=!state.modalZoomed;
-        img.style.transform=state.modalZoomed ? "scale(1.85)" : "scale(1)";
-        $("lightboxZoomBtn").textContent=state.modalZoomed ? "🔍 Alejar" : "🔍 Zoom";
-      }
-      function beginEdit(photo) {
-        state.editingId=photo.id;
-        $("productName").value=photo.name || "";
-        $("productImage").value="";
-        $("cancelEditBtn").classList.remove("hidden");
-        $("uploadStatus").textContent=`Editando: ${photo.ref}`;
-        window.scrollTo({top:0,behavior:"smooth"});
-      }
-      function resetEditor() {
-        state.editingId=null; $("productName").value=""; $("productImage").value="";
-        $("cancelEditBtn").classList.add("hidden");
-        $("uploadStatus").textContent="Puedes agregar productos uno por uno o subir una carpeta de fotografías.";
-      }
-      async function saveProduct() {
-        if (!state.isAdmin) return;
-        const name=$("productName").value.trim();
-        const file=$("productImage").files[0];
-        if (!state.editingId && !file) { toast("Selecciona una fotografía"); return; }
-        if (!name) { toast("Escribe el nombre del producto"); return; }
-        $("saveProductBtn").disabled=true;
-        try {
-          let imagePath=null;
-          if (file) {
-            const cleanName=file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_");
-            imagePath=`${Date.now()}_${cleanName}`;
-            const {error:upErr}=await supabase.storage.from(bucket).upload(imagePath,file,{upsert:false,contentType:file.type});
-            if (upErr) throw upErr;
-          }
-          let result;
-          if (state.editingId) {
-            const update={nombre:name}; if (imagePath) update.imagen=imagePath;
-            result=await supabase.from("productos").update(update).eq("id",state.editingId);
-          } else {
-            result=await supabase.from("productos").insert({nombre:name,imagen:imagePath,activo:true});
-          }
-          if (result.error) throw result.error;
-          resetEditor(); await loadProducts(); toast("Producto guardado correctamente");
-        } catch(err) { console.error(err); toast("No se pudo guardar. Revisa la conexión y las políticas de Supabase."); }
-        finally { $("saveProductBtn").disabled=false; }
-      }
-      async function uploadFolder(files) {
-        const images=Array.from(files).filter(f=>f.type.startsWith("image/"));
-        if (!images.length) { toast("No se encontraron imágenes"); return; }
-        if (!state.isAdmin) return;
-        const status=$("uploadStatus"); let done=0, errors=0;
-        $("folderInput").disabled=true;
-        for (const file of images) {
-          const cleanName=file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_");
-          // Conserva el nombre del CSV: así las filas ya importadas se conectan
-          // con el archivo correspondiente y no se crean productos duplicados.
-          const path=cleanName;
-          try {
-            const {error:upErr}=await supabase.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});
-            if (upErr) throw upErr;
-            const {data:existing,error:findErr}=await supabase.from("productos").select("id").eq("imagen",path).maybeSingle();
-            if (findErr) throw findErr;
-            if (existing) {
-              const {error:dbErr}=await supabase.from("productos").update({activo:true}).eq("id",existing.id);
-              if (dbErr) throw dbErr;
-            } else {
-              const {error:dbErr}=await supabase.from("productos").insert({nombre:"",imagen:path,activo:true});
-              if (dbErr) throw dbErr;
-            }
-          } catch(err) { console.error(err); errors++; }
-          done++;
-          if (done % 5 === 0 || done === images.length) {
-            status.textContent=`Subiendo fotografías: ${done} de ${images.length}. Errores: ${errors}`;
-          }
-        }
-        $("folderInput").disabled=false; $("folderInput").value="";
-        await loadProducts();
-        toast(`Carga terminada: ${done-errors} correctas, ${errors} con error`);
-      }
-      async function updateAdminUI(session) {
-        const user=session?.user;
-        state.isAdmin=!!user && user.id===ADMIN_UID;
-        if (user && !state.isAdmin) {
-          await supabase.auth.signOut();
-          toast("Esta cuenta no tiene permisos de administración");
-        }
-        $("adminPanel").classList.toggle("hidden",!state.isAdmin);
-        $("adminLoginBtn").classList.toggle("hidden",state.isAdmin);
-        $("adminLogoutBtn").classList.toggle("hidden",!state.isAdmin);
-        await loadProducts();
-      }
+    let allItems = [];      // { nombre: string, src?: string, file?: File }
+    let filteredItems = [];
+    let currentPage = 1;
+    let activeObjectUrls = [];
+    let currentLightboxIndex = -1;
 
-      document.addEventListener("DOMContentLoaded", async () => {
-        $("adminLoginBtn").addEventListener("click",()=>{ $("loginError").textContent=""; $("loginModal").classList.remove("hidden"); $("loginModal").classList.add("flex"); });
-        $("closeLoginBtn").addEventListener("click",()=>{ $("loginModal").classList.add("hidden"); $("loginModal").classList.remove("flex"); });
-        $("loginForm").addEventListener("submit",async e=>{
-          e.preventDefault(); $("loginError").textContent="";
-          const {data,error}=await supabase.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
-          if (error) { $("loginError").textContent="No se pudo iniciar sesión. Verifica el correo y la contraseña."; return; }
-          if (data.user.id!==ADMIN_UID) { await supabase.auth.signOut(); $("loginError").textContent="Esta cuenta no tiene permisos de administración."; return; }
-          $("loginModal").classList.add("hidden"); $("loginModal").classList.remove("flex");
-          await updateAdminUI(data.session); toast("Sesión de administración iniciada");
-        });
-        $("adminLogoutBtn").addEventListener("click",async()=>{ await supabase.auth.signOut(); state.isAdmin=false; resetEditor(); await updateAdminUI(null); toast("Sesión cerrada"); });
-        $("saveProductBtn").addEventListener("click",saveProduct);
-        $("cancelEditBtn").addEventListener("click",resetEditor);
-        $("folderInput").addEventListener("change",e=>uploadFolder(e.target.files));
-        $("prevPageBtn").addEventListener("click",()=>{if(state.currentPage>1){state.currentPage--;renderPage();window.scrollTo({top:0,behavior:"smooth"});}});
-        $("nextPageBtn").addEventListener("click",()=>{const n=Math.ceil(state.photos.length/PHOTOS_PER_PAGE);if(state.currentPage<n){state.currentPage++;renderPage();window.scrollTo({top:0,behavior:"smooth"});}});
-        $("pageSelect").addEventListener("change",e=>{state.currentPage=Number(e.target.value)||1;renderPage();window.scrollTo({top:0,behavior:"smooth"});});
-        $("headerWhatsappBtn").addEventListener("click",()=>openWhatsAppChat());
-        $("floatingWhatsappBtn").addEventListener("click",()=>openWhatsAppChat());
-        $("closeLightboxBtn").addEventListener("click",closeLightbox);
-        $("lightboxModal").addEventListener("click",e=>{if(e.target.id==="lightboxModal")closeLightbox();});
-        $("lightboxPrevBtn").addEventListener("click",()=>stepLightbox(-1));
-        $("lightboxNextBtn").addEventListener("click",()=>stepLightbox(1));
-        $("lightboxZoomBtn").addEventListener("click",toggleZoom);
-        $("lightboxImageWrap").addEventListener("click",toggleZoom);
-        $("lightboxWhatsappBtn").addEventListener("click",()=>{if(state.modalIndex>=0)openWhatsAppChat(state.photos[state.modalIndex]);});
-        document.addEventListener("keydown",e=>{if($("lightboxModal").classList.contains("hidden"))return;if(e.key==="Escape")closeLightbox();if(e.key==="ArrowLeft")stepLightbox(-1);if(e.key==="ArrowRight")stepLightbox(1);});
-        const {data:{session}}=await supabase.auth.getSession();
-        await updateAdminUI(session);
-        supabase.auth.onAuthStateChange((_event,newSession)=>{ updateAdminUI(newSession); });
+    const grid = document.getElementById("grid");
+    const pagination = document.getElementById("pagination");
+    const emptyState = document.getElementById("empty-state");
+    const searchInput = document.getElementById("search-input");
+    const editorStats = document.getElementById("editor-stats");
+
+    // Enlaces generales de WhatsApp
+    const generalWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hola, vengo del catálogo.")}`;
+    document.getElementById("header-wa").href = generalWaUrl;
+    document.getElementById("float-wa").href = generalWaUrl;
+
+    function getWaItemUrl(nombreImagen) {
+      const msg = `Hola, me interesa este modelo: ${nombreImagen}`;
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function clearObjectUrls() {
+      activeObjectUrls.forEach(url => URL.revokeObjectURL(url));
+      activeObjectUrls = [];
+    }
+
+    function getItemSrc(item) {
+      if (item.file) {
+        const url = URL.createObjectURL(item.file);
+        activeObjectUrls.push(url);
+        return url;
+      }
+      return item.src;
+    }
+
+    function render() {
+      clearObjectUrls();
+      grid.innerHTML = "";
+
+      const total = filteredItems.length;
+      editorStats.textContent = `${total} fotos`;
+
+      if (total === 0) {
+        emptyState.style.display = "block";
+        pagination.innerHTML = "";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      const totalPages = Math.ceil(total / FOTOS_POR_PAGINA);
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const start = (currentPage - 1) * FOTOS_POR_PAGINA;
+      const pageItems = filteredItems.slice(start, start + FOTOS_POR_PAGINA);
+
+      const frag = document.createDocumentFragment();
+      pageItems.forEach((item, idx) => {
+        const globalIndex = start + idx;
+        const imgSrc = getItemSrc(item);
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-img-wrap" data-idx="${globalIndex}">
+            <img src="${imgSrc}" alt="" loading="lazy" decoding="async" />
+            <a class="btn-wa card-wa-btn" href="${getWaItemUrl(item.nombre)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+              ${WA_ICON} WhatsApp
+            </a>
+          </div>
+          <div class="editor-meta">
+            <span class="editor-filename" title="${item.nombre}">${item.nombre}</span>
+            <button class="btn-copy" data-name="${item.nombre}">Copiar</button>
+          </div>
+        `;
+        frag.appendChild(card);
       });
-    </script>
+      grid.appendChild(frag);
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      if (totalPages <= 1) {
+        pagination.innerHTML = "";
+        return;
+      }
+      let options = "";
+      for (let i = 1; i <= totalPages; i++) {
+        options += `<option value="${i}" ${i === currentPage ? "selected" : ""}>Página ${i} de ${totalPages}</option>`;
+      }
+      pagination.innerHTML = `
+        <button class="page-btn" id="prev-page" ${currentPage === 1 ? "disabled" : ""}>Anterior</button>
+        <select class="page-select" id="page-select">${options}</select>
+        <button class="page-btn" id="next-page" ${currentPage === totalPages ? "disabled" : ""}>Siguiente</button>
+      `;
+      document.getElementById("prev-page").onclick = () => { currentPage--; render(); window.scrollTo(0,0); };
+      document.getElementById("next-page").onclick = () => { currentPage++; render(); window.scrollTo(0,0); };
+      document.getElementById("page-select").onchange = (e) => { currentPage = Number(e.target.value); render(); window.scrollTo(0,0); };
+    }
+
+    // Eventos en grid (Lightbox y Copiar en modo editor)
+    grid.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".btn-copy");
+      if (copyBtn) {
+        navigator.clipboard.writeText(copyBtn.dataset.name);
+        copyBtn.textContent = "Copiado";
+        setTimeout(() => copyBtn.textContent = "Copiar", 1200);
+        return;
+      }
+      const wrap = e.target.closest(".card-img-wrap");
+      if (wrap) {
+        openLightbox(Number(wrap.dataset.idx));
+      }
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lb-img");
+    const lbWa = document.getElementById("lb-wa");
+    const lbEditorName = document.getElementById("lb-editor-name");
+    let lbObjectUrl = null;
+
+    function openLightbox(index) {
+      if (index < 0 || index >= filteredItems.length) return;
+      currentLightboxIndex = index;
+      const item = filteredItems[index];
+
+      if (lbObjectUrl) { URL.revokeObjectURL(lbObjectUrl); lbObjectUrl = null; }
+      if (item.file) {
+        lbObjectUrl = URL.createObjectURL(item.file);
+        lbImg.src = lbObjectUrl;
+      } else {
+        lbImg.src = item.src;
+      }
+
+      lbWa.href = getWaItemUrl(item.nombre);
+      lbEditorName.textContent = item.nombre;
+      lightbox.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      if (lbObjectUrl) { URL.revokeObjectURL(lbObjectUrl); lbObjectUrl = null; }
+    }
+
+    document.getElementById("lb-close").onclick = closeLightbox;
+    document.getElementById("lb-prev").onclick = () => openLightbox(currentLightboxIndex - 1);
+    document.getElementById("lb-next").onclick = () => openLightbox(currentLightboxIndex + 1);
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(currentLightboxIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(currentLightboxIndex + 1);
+    });
+
+    // Modo Editor (5 clics en logo o ?editor=1)
+    let logoClicks = 0;
+    let logoTimer = null;
+    const pinModal = document.getElementById("pin-modal");
+    const pinInput = document.getElementById("pin-input");
+
+    function openPinModal() {
+      pinInput.value = "";
+      pinModal.classList.add("open");
+      pinInput.focus();
+    }
+
+    document.getElementById("logo-trigger").addEventListener("click", () => {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        openPinModal();
+      }
+    });
+
+    document.getElementById("pin-cancel").onclick = () => pinModal.classList.remove("open");
+    document.getElementById("pin-submit").onclick = checkPin;
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkPin(); });
+
+    function checkPin() {
+      if (pinInput.value === EDITOR_PIN) {
+        document.body.classList.add("editor-mode");
+        pinModal.classList.remove("open");
+      } else {
+        alert("PIN incorrecto");
+      }
+    }
+
+    document.getElementById("btn-exit-editor").onclick = () => {
+      document.body.classList.remove("editor-mode");
+      searchInput.value = "";
+      filteredItems = [...allItems];
+      currentPage = 1;
+      render();
+    };
+
+    // Buscador en Modo Editor
+    let searchTimer = null;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const q = searchInput.value.trim().toLowerCase();
+        filteredItems = q ? allItems.filter(i => i.nombre.toLowerCase().includes(q)) : [...allItems];
+        currentPage = 1;
+        render();
+      }, 200);
+    });
+
+    // Cargar carpeta local en Modo Editor
+    document.getElementById("folder-input").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files)
+        .filter(f => f.type.startsWith("image/"))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+      allItems = files.map(f => ({ nombre: f.name, file: f }));
+      filteredItems = [...allItems];
+      currentPage = 1;
+      render();
+    });
+
+    // Exportar fotos.csv
+    document.getElementById("btn-export-csv").onclick = () => {
+      if (allItems.length === 0) return alert("Primero carga tu carpeta de fotos.");
+      const csv = allItems.map(i => i.nombre).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fotos.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    // Carga automática de fotos.csv al abrir la página
+    async function init() {
+      if (new URLSearchParams(window.location.search).get("editor") === "1") {
+        openPinModal();
+      }
+      try {
+        const res = await fetch("fotos.csv");
+        if (!res.ok) throw new Error("No CSV");
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        allItems = lines.map(line => {
+          const nombre = line.split(",")[0].trim();
+          return { nombre, src: CARPETA_IMAGENES + nombre };
+        });
+        filteredItems = [...allItems];
+      } catch (err) {
+        allItems = [];
+        filteredItems = [];
+      }
+      render();
+    }
+
+    init();
+  </script>
 </body>
 </html>
